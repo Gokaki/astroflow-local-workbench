@@ -1,110 +1,101 @@
 # AstroFlow Local Workbench
 
-AstroFlow grew from a practical astrophotography requirement: inspect mixed image material, configure a processing workflow, preserve the originals, and compare derived images before accepting a result. This repository preserves the actual Python implementation and the retired browser interface. It provides a small, reproducible entry into the software through recipe validation, numerical checks and an offline interface view.
+Review an astrophotography workflow before running it: inspect a recipe, change processing settings and see the planned stages. AstroFlow also contains the Python implementation for image discovery, calibration review, integration, registration, mosaics and result inspection.
 
-The project owner defined the image-processing requirements, reviewed workflow choices and compared image results. AI tools assisted with implementation, debugging, documentation and repository preparation.
+The recipe tools and synthetic checks run locally. The [historical interface](historical_ui/index.html) shows the Process and Results layouts with processing controls disabled. Native processing needs the local applications and setup described in [configuration](docs/CONFIGURATION.md).
 
+## Start with a recipe
 
-## Who can use this source edition
+From the repository root, using Python 3:
 
-An astrophotographer with mixed calibration and science material needs to know what can be processed, which settings produced an image and how to return to the original. A developer extending that workflow needs to inspect those decisions without starting a heavy native application for every source change. This edition provides recipe inspection, synthetic checks and the retired interface layout for that purpose.
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json --summary
+```
 
-The current checkout is a source review and numerical entry point. The historical interface is available offline; live server and launcher entry points are disabled. Full native image processing requires the installations, input permissions, identity records and compatibility work in [configuration](docs/CONFIGURATION.md).
+The summary shows the H/O channels, selected image count, CPU and memory settings, and input warnings. The supplied recipe has empty image selections and unknown signal linearity. Use it to explore settings; select actual images and check their processing history before preparing a job.
 
-### Start with an input you can inspect
+List the resource controls and their allowed values:
 
-| Step | Reader action | Expected result |
-| --- | --- | --- |
-| Review the workflow layout | Open [the historical interface](historical_ui/index.html) and switch between Process and Results | An offline notice and the retained layout; processing controls stay disabled and no backend requests run |
-| Inspect a recipe | Use the `inspect_recipe.py` command below with `tests/fixtures/synthetic_hoo_recipe.json` | A normalized recipe and its scientific-intent hash |
-| Check preservation and interpretation rules | Run the standard-library tests below | Checks of recipe identity, role/header interpretation and unchanged synthetic input identity |
-| Inspect numerical behavior | Supply the numerical dependencies; optionally build the C sampler, then run the corresponding tests | Synthetic registration/FITS/kernel checks, separate from a native application run |
-| Prepare a native workflow | Supply authorized images, compatible local tools and the required retained identity records | A basis for requalification; configuring paths alone does not enable or validate a live workflow |
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json --summary --fields resources
+```
+
+Change the thread ceiling and interpolation, review the changes and plan, then save a new recipe:
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json \
+  --set resources.threads=2 --set 'registration.interpolation="linear"' \
+  --summary --plan --output .local/recipes/linear-two-threads.json
+```
+
+`--set` accepts the paths listed by `--fields` and JSON values: numbers, `true`, `false`, `null`, or quoted strings. Edits pass through the existing recipe validator. A changed recipe keeps its identity and increments its revision once. The output must be a new path; the input stays unchanged. Omit `--output` to review edits before saving.
+
+`resources.threads` limits native CPU threads; `null` leaves the choice automatic. `resources.siril_memory_ratio` sets Siril's memory ceiling as a fraction of free memory. The summary reports logical CPUs and flags a higher thread setting. Actual memory use depends on image size, processing stage and the native tool. See [configuration](docs/CONFIGURATION.md) before running a native workflow.
+
+## Follow the processing code
+
+Recipes store the settings separately from execution. Header-derived frame roles take precedence over filename hints, and configurable aliases let an existing archive keep its names. Fresh output directories, file hashes and receipts connect a result to its inputs.
 
 ```mermaid
 flowchart LR
-  A[Authorized image archive] --> I[Header and material inspection]
-  R[Recipe and explicit configuration] --> V[Validation and plan]
-  I --> V
-  V --> N[Native tool execution: requalification required]
-  N --> O[New outputs, receipts and comparison]
-  O --> D[Owner reviews and accepts a result]
-  T[Synthetic fixture] --> Q[Recipe and numerical checks available here]
-  UI[Historical interface] --> L[Offline layout review only]
+  I[Local image paths] --> H[Headers and material roles]
+  R[Recipe settings] --> V[Validation and plan]
+  H --> V
+  V --> N[Configured native tools]
+  N --> O[New outputs and receipts]
+  O --> C[Compare and review results]
+  T[Synthetic fixtures] --> Q[Recipe and numerical checks]
 ```
 
-The upper path describes the retained application's processing design. The synthetic checks and offline interface are the available entry points in this source edition; the diagram does not imply a connected camera, image archive or running native service.
+Read the [module guide](docs/architecture.md) for entry functions and intermediate outputs.
 
-### Why these boundaries matter during iteration
+| Task | Implementation | Included check |
+| --- | --- | --- |
+| Identify material and interpret calibration units | [catalog.py](app/catalog.py), [calibration_units.py](app/calibration_units.py) | Header roles, ambiguous units and malformed scale declarations |
+| Edit and validate processing settings | [schema.py](app/schema.py), [recipe CLI](scripts/inspect_recipe.py) | Recipe identity, revisions, parameter bounds and saved copies |
+| Track input identity and processing results | [engine.py](app/engine.py), [provenance.py](app/provenance.py), [native_ownership.py](app/native_ownership.py) | Unchanged synthetic FITS hashes, statistics and process ownership rules |
+| Register and combine images with valid support | Geometry, mosaic and radiometry modules; [analytic_sampler.py](app/analytic_sampler.py) wraps the project C Lanczos4 kernel | Orientation, projective poles, byte order, signed samples and invalid masks |
+| Coordinate astronomy applications | Siril, PixInsight and GraXpert adapters; [resources.py](app/resources.py) serializes heavy stages | Module imports with subprocess and socket operations blocked |
 
-Recipes separate scientific choices from execution, so a reviewer can compare settings and hashes before running an expensive stage. Header-based material roles take precedence over filename hints, while configurable aliases accommodate an existing archive without renaming it. Input identity checks, fresh job directories and receipts keep a later result tied to its actual inputs. The sampler checks finite signed samples and valid support explicitly instead of clipping a questionable result into display range.
+## Run the checks
 
-The offline interface and import checks let a contributor inspect layout or module behavior without opening native hosts or network listeners. This supports focused iteration without claiming a measured speedup or a new full-workflow verification.
-
-The owner defined processing needs, selected workflow priorities and reviewed image comparisons. Implementation, debugging and test preparation used AI assistance. The source and attribution records identify the external applications and the retained project code; no proprietary application or model installation is supplied.
-
-Read the [module flow and entry points](docs/architecture.md) to follow a recipe through material inspection, validation, execution adapters and result evidence.
-
-## Requirements, decisions and implementation
-
-| Requirement | Decision and actual implementation | Check included here |
-|---|---|---|
-| Preserve original material and know which input produced a result | Fresh job directories in [engine.py](app/engine.py); file digests, statistics and receipts in [provenance.py](app/provenance.py); owned-process handling in [native_ownership.py](app/native_ownership.py) | Read a synthetic FITS file and verify its digest remains unchanged |
-| Configure processing without losing the scientific settings | Versioned recipes, normalization, descriptors and recipe hashes in [schema.py](app/schema.py); validation and planning remain separate from execution | Validate recipe identity and revision, check normalization stability and detect an interpolation change through its hash |
-| Handle calibration evidence explicitly | [catalog.py](app/catalog.py) inspects headers; [calibration_units.py](app/calibration_units.py) distinguishes encoding assumptions from declared numerical units | Header fixtures cover relative samples, ambiguous physical units and malformed scale declarations |
-| Register and combine images while tracking valid coverage | Retained astrometric, affine, mosaic, support-domain and radiometry modules; [analytic_sampler.py](app/analytic_sampler.py) wraps the project's C Lanczos4 sampler | Projective bounds, pole rejection, affine orientation, endian handling, signed samples and invalid-mask rejection |
-| Use established astronomy applications | Siril, PixInsight and GraXpert adapters generate commands, check identities and retain receipts; [resources.py](app/resources.py) serializes heavy stages | Module-import audit blocks subprocess creation and socket operations |
-| Review workflows visually | Historical material selection, processing, recipe editor and results interface preserved in [historical_ui/](historical_ui/) | A static entry loads from disk, with service requests prohibited and processing controls disabled |
-
-## Try the reproducible parts
-
-From the repository root, with Python available:
+The core and recipe CLI tests use the Python standard library:
 
 ```sh
 python3 -B -m unittest discover -s tests -p test_core.py -v
+python3 -B -m unittest discover -s tests -p test_recipe_cli.py -v
 ```
 
-This runs the standard-library checks. For the numerical checks, use a Python environment with [requirements-numerics.txt](requirements-numerics.txt). The locally tested versions are in [docs/VALIDATION.md](docs/VALIDATION.md). Validation used an existing local environment.
+For numerical checks, use an environment with [requirements-numerics.txt](requirements-numerics.txt). Tested dependency versions and recorded results are in [validation](docs/VALIDATION.md).
 
 ```sh
-# Optional: build the project's small C sampler with a local C compiler.
+# Optional C sampler build with your local compiler.
 python3 -B scripts/build_sampler.py
 
-# Synthetic numerical/FITS checks and compiled-sampler checks.
+# Synthetic numerical, FITS and sampler checks.
 python3 -B -m unittest discover -s tests -v
 
-# Audit every retained Python module; no native applications or listener.
+# Check imports while blocking subprocesses and sockets.
 python3 -B scripts/audit_imports.py
-
-# Print a normalized synthetic recipe and its scientific-intent hash.
-python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json
 ```
 
-Open [historical_ui/index.html](historical_ui/index.html) directly in a browser for the offline view. It loads local files with processing controls disabled. The historical application scripts remain alongside it as readable source. See [docs/HISTORICAL_UI.md](docs/HISTORICAL_UI.md) for what this view preserves.
+Generated test files and compiler outputs go under ignored `.local/`. The initial checks passed 14 tests and imported 110 modules. Later local-catalog, WCS and recipe checks are recorded separately in [validation](docs/VALIDATION.md) and [source review](docs/SOURCE_REVIEW.md).
 
-## Scope and current status
+## Local inputs and native processing
 
-The retained backend covers discovery, calibration review, integration, registration, linear processing, mosaics, photometry, preview/finishing branches, provenance and native-tool coordination. The historical UI/server and the current backend come from separate retained locations; server and launcher entry points are disabled.
+SPCC requires an already-solved local FITS image with valid celestial WCS and verified local XP catalog chunks. Shared-panel astrometry requires explicit local reference catalogs. Sequence remapping requires calibrated SIP WCS images and matching local registration records. The [local input contract](docs/CONFIGURATION.md#already-local-catalog-inputs) describes each format and missing-input error.
 
-Initial validation passed 14 tests, imported 110 Python modules while blocking subprocess/socket operations, and checked the offline page in a browser. The subsequent focused source review and configuration fixes are recorded in [docs/SOURCE_REVIEW.md](docs/SOURCE_REVIEW.md); [docs/VALIDATION.md](docs/VALIDATION.md) contains the original checks.
+Native workflows require compatible Siril, PixInsight or GraXpert installations, any licensed extensions used, local models/catalogs and the recorded dependency identities. Full native processing and live interface/backend integration remain to be tested for this edition. The historical server and launcher entry points are disabled; [interface notes](docs/HISTORICAL_UI.md) explain the offline view. The XISF reader requires its pinned external backend.
 
-Catalog preparation accepts already-local verified chunks; shared-panel astrometry rendering requires explicit local reference catalogs. See [the local catalog contract](docs/CONFIGURATION.md#already-local-catalog-inputs). SPCC accepts an already-solved local FITS image with valid celestial WCS; missing WCS stops before catalog preparation or native commands.
+## Project work and files
 
-Full native processing and live UI/backend integration were not rerun. They require compatible local applications, licensed extensions where used, models, catalogs and historical receipts. The XISF reader also requires its pinned external backend. Configuration and identity requirements are in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+The owner defined image-processing requirements, chose workflow priorities and reviewed image comparisons. AI tools assisted with implementation, debugging, tests and documentation. Image examples and processing decisions are in the separate `astrophotography-processing-study` collection.
 
-Image galleries and image-processing case studies belong in the separate `astrophotography-processing-study` collection.
+- `app/`: processing implementation, historical service code and path configuration.
+- `app/native/lanczos4.c`: analytic sampling kernel.
+- `historical_ui/`: historical HTML/CSS/JavaScript and offline navigation.
+- `tests/`: synthetic inputs and behavior checks.
+- `scripts/`: recipe editing, import checks and the optional kernel build.
+- `docs/`: configuration, module guide and validation records.
 
-## Repository layout
-
-- `app/`: retained implementation, historical server/launcher and configurable path helper.
-- `app/native/lanczos4.c`: project analytic sampling kernel; built binaries are excluded from the source inventory.
-- `historical_ui/`: historical HTML/CSS/JavaScript and the static review adapter.
-- `tests/`: small synthetic inputs and regression/contract checks.
-- `scripts/`: recipe inspection, import audit and optional local kernel build.
-- `docs/`: configuration, historical interface notes, validation and remaining work.
-
-Generated test files and compiler outputs are kept under ignored `.local/`. Original source hashes, private locations and detailed conversion records are held separately by the owner.
-
-## Remaining work
-
-Select a native workflow and test material, then verify the dependency identities and historical receipts before enabling execution. Complete the distribution-rights review and select a license before publication; [THIRD_PARTY.md](THIRD_PARTY.md) records the attribution and external dependencies.
+Original source hashes and preparation records are kept separately. The project license remains to be selected. [Third-party notices](THIRD_PARTY.md) identify external software and its requirements.
