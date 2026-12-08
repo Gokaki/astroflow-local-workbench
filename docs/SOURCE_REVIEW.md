@@ -1,6 +1,6 @@
-# Focused source re-review
+# Source review
 
-The follow-up review read every export diff, the surrounding path checks and callers, the C sampler, its ctypes bridge, and the build script. It also traced the historical token exchange and the configuration/profile fields. This was a separate review pass by the preparing assistant; the original full test suite and browser inspection were not repeated.
+This review covers path checks and their callers, the C sampler and ctypes bridge, build flags, historical token handling and native profile configuration. The targeted test commands and results appear below; the initial numerical and browser results are in [validation](VALIDATION.md).
 
 ## Path conversion and input checks
 
@@ -14,7 +14,7 @@ The review corrected these export issues:
 - Separating the writable workspace from the checkout left historical source lookups pointing at workspace `app/` paths. The geometry dependency filter and inspection sampler-receipt lookup now use their actual source directory. The historical static route uses `historical_ui/` and includes the offline adapter. The server main entry point remains disabled.
 - The configurable PixInsight settings file could differ from the profile used by the retained `--new=1` launch command. Profile inspection now rejects a different path before reading it. The required macOS instance001 location is documented in [CONFIGURATION.md](CONFIGURATION.md).
 
-The disabled launcher retains its historical colocated environment/server assumptions. Its source documents the former layout; it is not a relocated live-launch command.
+The disabled launcher expects the historical environment and server to be colocated. Use its source to inspect that startup sequence; configure and test a native workflow through the requirements in [configuration](CONFIGURATION.md).
 
 ## C sampler and compilation
 
@@ -22,11 +22,11 @@ The disabled launcher retains its historical colocated environment/server assump
 
 The C implementation checks the full 8-by-8 support kernel, rejects malformed visited masks and nonfinite supported donors, preserves finite signed samples and reports overflow. On error, the caller must discard the entire chunk. The implementation uses stack buffers and no heap allocation; it performs no clipping, WCS work or threading.
 
-The build script retains C99, `-O3`, `-fno-fast-math`, `-ffp-contract=off` and warnings-as-errors from the original build recipe. It selects a platform library switch and adds `-fPIC` and `-lm`. It uses a local compiler selected by `CC`. This review changed neither numerical source nor build flags and did not repeat compilation. The analytic sampler retains its explicit distinction from Siril/OpenCV bitwise equivalence.
+The build script uses C99, `-O3`, `-fno-fast-math`, `-ffp-contract=off` and warnings as errors. It selects the platform library switch, adds `-fPIC` and `-lm`, and uses the local compiler selected by `CC`. The numerical source and build flags were unchanged in this review; the original compilation result is recorded in [validation](VALIDATION.md). The kernel's source header describes its numerical behavior and the limits of comparison with Siril/OpenCV.
 
 ## Paths, identity and tokens
 
-The reviewed candidate contains no literal owner home/volume path, email address or copied authentication value. The historical server creates its CSRF token at runtime with `secrets.token_urlsafe(32)`; the JavaScript reads that token from the bootstrap response and sends it in a request header. Neither contains a stored token value. The offline page does not execute that JavaScript.
+The historical server creates its CSRF token at runtime with `secrets.token_urlsafe(32)`. Its JavaScript reads the bootstrap token and sends it in a request header. The source review found no stored token, owner home/volume path or email address. The offline page loads its navigation adapter in place of the service JavaScript.
 
 Profile inspection checks only whether the named email/license configuration fields are populated and returns booleans; the source includes field names, not credential values. Runtime paths and file hashes in future local receipts remain local configuration/output data. Original locations and export diffs are held in the separate private preparation records.
 
@@ -38,7 +38,7 @@ python3 -B -m unittest discover -s tests -p test_source_review.py -v
 
 Result: 10 passed. Cases cover blank/control-character configuration, unsafe include delimiters, relative/invalid registry lists, missing registry configuration, unknown owners, archive admission, symlink input/output boundaries, discovery overrides, source-directory geometry filtering and mismatched profile rejection. Registry/process inspection and settings parsing are mocked in the relevant cases; no native application is launched. Path-admission cases use small synthetic files in `.local/source-review`.
 
-The initial numerical, kernel and offline-page results remain in [VALIDATION.md](VALIDATION.md). Full native processing and live service integration require the setup described in [CONFIGURATION.md](CONFIGURATION.md).
+Use [VALIDATION.md](VALIDATION.md) to select numerical and kernel checks, and [CONFIGURATION.md](CONFIGURATION.md) to prepare the native tools and input records.
 
 
 ## External discovery aliases

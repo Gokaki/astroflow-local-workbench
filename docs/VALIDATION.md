@@ -1,78 +1,61 @@
-# Local validation
+# Validation
 
-Validation date: 2026-12-07. Platform: macOS arm64. Numerical checks used Python 3.14.4 with NumPy 2.4.4, Astropy 8.0.2, SciPy 1.17.1, Pillow 12.2.0, astropy-healpix 2.0.1 and Requests 2.33.1. Standard-library checks also ran under Python 3.15. The existing local environment was reused read-only; packages were not installed or downloaded.
+The initial checks ran on 7 December 2026, on macOS arm64. Numerical checks used Python 3.14.4, NumPy 2.4.4, Astropy 8.0.2, SciPy 1.17.1, Pillow 12.2.0, astropy-healpix 2.0.1 and Requests 2.33.1. Standard-library checks also ran under Python 3.15. All checks reused existing local environments.
 
-## Core checks
+## Core and numerical checks
 
 ```sh
 python3 -B -m unittest discover -s tests -p test_core.py -v
-```
 
-Result: 6 passed. Covers unit-evidence classification, recipe identity/revision and normalization, intent hashing, configurable paths, Python source parsing and the disabled historical service entry points.
-
-## Numerical and compiled-kernel checks
-
-```sh
+# Optional sampler build, followed by the complete test suite.
 python3 -B scripts/build_sampler.py
 python3 -B -m unittest discover -s tests -v
 ```
 
-Result: 14 passed, no skips after the local C build. The C compiler accepted the retained sampler with warnings treated as errors, fast-math disabled and floating-point contraction disabled. Checks include affine orientation/invertibility, conservative translated bounds and pole rejection, JSON schema serialization, signed synthetic FITS statistics and unchanged source digest, sampler endian handling, negative values, partial support masks, malformed masks and nonfinite donors. Without the optional build, sampler cases are reported as skipped.
+The initial core suite passed 6 tests covering unit interpretation, recipe identity/revision, normalization, hashes, configured paths, source parsing and disabled service entry points. The full suite at that time passed 14 tests after the C sampler build. Without a local build, sampler cases are skipped.
 
-The FITS input is a generated 2-by-3 float32 array with values from -0.25 to 1.5. Sampler tests use 16-by-16 synthetic arrays. Test artifacts are kept in ignored `.local/`; no original photographs are involved. Numerical assertions apply to these cases, not full-field astronomical accuracy.
+Numerical cases cover orientation/invertibility, conservative projective bounds and pole rejection, schema serialization, signed FITS statistics and source preservation. Sampler cases cover byte order, negative values, partial support, malformed masks and nonfinite donors. The compiler uses warnings as errors, disables fast math and disables floating-point contraction.
 
-## Import checks
+The FITS fixture is a generated 2-by-3 float32 image with samples from -0.25 to 1.5. Sampler inputs are 16-by-16 synthetic arrays. Generated artifacts go under ignored `.local/`. These cases exercise numerical behavior on those inputs; full-field stellar geometry and photometric accuracy require their own image checks.
+
+## Module imports
 
 ```sh
 python3 -B scripts/audit_imports.py
 ```
 
-Result: 110 modules imported, zero failures, repository file hashes unchanged. The audit blocks subprocess creation and socket connect/bind calls during project-module import. Scientific dependencies are loaded first. This checks import behavior; historical processing functions are not executed by the audit.
+The audit imported 110 modules with zero failures and unchanged repository hashes. It loads scientific dependencies first, then blocks subprocess creation and socket connect/bind during project-module imports. Processing functions are left for their dedicated tests.
 
-The preparation removed the original import-time `runs` creation and moved server operation-manager initialization out of module import. The initial audit caught the latter's process inspection; the final audit passed after that change.
+The initial audit found import-time process inspection in operation-manager construction. Moving that construction into an explicit function, and removing import-time run-directory creation, allowed the final audit to pass.
 
-## Offline page checks
+## Historical interface
 
-Open `historical_ui/index.html` directly from disk. The local browser check used headless Google Chrome, a separate profile, background networking disabled and no remote-debugging port. It captured a 1440-by-1100 screenshot and the rendered DOM.
+The initial browser check opened `historical_ui/index.html` from disk in headless Chrome at 1440 by 1100 pixels. It used a separate profile with background networking disabled. The rendered page showed the offline notice, sidebar, material inputs and review panel, with processing controls disabled and zero active historical application scripts. The screenshot was visually inspected. Screenshot, DOM and browser logs are held with the preparation records.
 
-Result: offline-ready marker present, zero active historical application scripts, offline notice visible, processing controls disabled. The screenshot was visually inspected for layout and readable text. The page policy prohibits connections and external resources. Screenshot, DOM and browser logs are held in the owner's separate preparation records.
+That browser result applies to the initial page. Later wording changes receive source/DOM checks unless a new rendered check is recorded. The page's content policy blocks connections and external resources.
 
-## Recipe command
+## Local catalogs and WCS inputs
 
-```sh
-python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json
-```
+The 8 December local-catalog changes passed 8 tests, the 4 numerical cases and the 110-module import audit. Cases cover missing directories/chunks, format and digest rejection, fresh copies with unchanged sources, periodic HEALPix coverage, changed or missing local reference files, incompatible headers and local-text solver selection. Resource admission and installed-source dependencies are mocked in the synthetic catalog/renderer cases.
 
-Result: normalized schema-v2 recipe and a SHA-256 scientific-intent hash printed. The synthetic recipe has no image selections; it demonstrates structure and normalization. Source admission and native execution are separate steps.
-
-## Not rerun in this preparation
-
-Siril calibration/integration, PixInsight registration/finishing, GraXpert model inference, SPCC catalog access, XISF pixel decoding through its external pinned backend, archive extraction and live server/API behavior remain outside these checks. Original processing logs and adopted images are kept in their original project. The subsequent focused source re-review is recorded in [SOURCE_REVIEW.md](SOURCE_REVIEW.md).
-
-## Local-catalog source change, 2026-12-08
-
-Executed the following bounded checks in the existing Python 3.14 environment:
-
-```sh
-python3 -B -m unittest discover -s tests -p test_local_catalogs.py -v
-python3 -B -m unittest discover -s tests -p test_numerics.py -v
-python3 -B scripts/audit_imports.py
-```
-
-Result: 8 local-catalog cases passed, 4 numerical cases passed, and 110 modules imported with zero failures and unchanged repository hashes during the import audit. Catalog tests cover missing directories/chunks, legacy caller options that cannot enable acquisition, format/digest rejection, source-preserving fresh copies, periodic HEALPix coverage, changed/missing local reference catalogs, incompatible headers and rendered local-text solver selection with preserved interpolation modes. Chunk-copy resource guards and the renderer's installed-source dependencies are mocked in those synthetic cases. No catalog data, native host, remote query or original image was used. The separate numerical FITS test creates an ignored local synthetic artifact.
-
-The HEALPix safety radius, cone selection, FITS WCS cone conversion, chunk naming and coverage-readiness function bodies were compared before and after the edit using the same AST parser and were unchanged. The ImageSolver LocalText choice was checked against installed version 6.3.1 source; a native solve was not executed. The subsequent local-WCS wrapper checks are recorded below.
-
-## Local WCS wrapper closure, 2026-12-08
-
-The SPCC wrapper, sequence-registration adapter, mosaic projection and L-anchor preparation now accept already-local WCS/registration material. Acquisition commands were removed. Recipe defaults, descriptors, plan descriptions and the postprocess packet accept `verified_local` only. The recipe forwards the explicit local registration-sequence field.
+The HEALPix safety radius, cone selection, FITS WCS cone conversion, chunk naming and coverage-readiness functions retained their before/after ASTs. ImageSolver's local-text choice was checked against installed version 6.3.1 source.
 
 ```sh
 python -B -m unittest discover -s tests -p 'test_local*.py' -v
-python -B -m unittest discover -s tests -p test_core.py -v
-python -B scripts/audit_imports.py
 ```
 
-Result: 15 local-input/route checks passed; 6 core checks passed; 110 module imports passed with zero failures and unchanged repository hashes during the import check. New route checks use synthetic FITS headers/pixels and captured native commands. They verify missing WCS stops before a native/catalog call, a valid local WCS reaches the existing SPCC coefficient/receipt route with only a local catalog command, local calibrated sequence inputs reach only remapping, missing mosaic registration stops before admission/native activity, local SIP L-anchor reads invoke no native program, and schema plus application ASTs contain no acquisition commands. The SPCC and remap execution/logs are test doubles; this is not a native numerical requalification. The earlier 4 numerical cases also passed during this source task.
+The complete local-input suite passed 15 cases. It checks that missing WCS stops before catalog/native calls, valid local WCS reaches the SPCC fit/receipt path using the local catalog, calibrated sequence inputs reach remapping, missing mosaic registration stops before admission, and L-anchor preparation reads local SIP WCS. The tests capture native commands and supply synthetic images/logs in place of actual Siril or PixInsight execution.
 
-The final whole-candidate text/source scan checks command strings, HTTP-client calls, acquisition helpers, data URLs and legacy acquisition policy names. Remaining URL text is software attribution/documentation, the XISF namespace or loopback service references; download wording is local artifact export, incomplete-file rejection, unavailable model reporting or a compatibility option tested as unable to enable acquisition. Retired interface connectivity state is not a data-server entrance. No data retrieval command, endpoint or implementation remains in the reviewed application source. Native applications were not launched.
+The source review removed data acquisition commands and endpoints. Recipe defaults and postprocess packets accept `verified_local`; local registration-sequence paths are explicit. Remaining source URLs identify software/documentation, the XISF namespace or loopback services. Local artifact export and incomplete-file rejection remain part of the implementation.
+
+## Recipe editing
+
+```sh
+python -B -m unittest discover -s tests -p test_recipe_cli.py -v
+```
+
+The usage revision passed 5 CLI behavior cases: edit/save/plan with unchanged input; filtered resource fields and bounds; typo paths and invalid values rejected before saving; unchanged values preserving the revision; and duplicate assignments reported explicitly. The saved copy keeps the recipe ID and increments the revision once when settings change.
+
+## Native workflow checks
+
+Siril calibration/integration, PixInsight registration/finishing, GraXpert inference, the full SPCC fit, external XISF decoding and live service integration need compatible local installations and authorised input material. Follow [configuration](CONFIGURATION.md) before testing one of those workflows. Original native logs and adopted images remain with their original project. [Source review](SOURCE_REVIEW.md) records the configuration and sampler checks.
