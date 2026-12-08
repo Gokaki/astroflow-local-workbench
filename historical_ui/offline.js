@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const banner = document.createElement('div');
   banner.className = 'notice warning';
   banner.setAttribute('role', 'status');
-  banner.textContent = 'Historical AstroFlow interface — offline source review. Processing and library actions require the original local backend and native tools. No service is connected.';
+  banner.textContent = 'Historical AstroFlow interface. Use Process and Results to inspect the layout. Edit recipes with scripts/inspect_recipe.py; image processing and library controls are disabled in this view.';
   document.querySelector('main').prepend(banner);
   document.querySelectorAll('button, input, select, textarea').forEach(el => { el.disabled = true; });
   document.querySelectorAll('[data-view]').forEach(el => {
