@@ -1,0 +1,8 @@
+# Optional dependencies for the retained backend and synthetic numerical checks.
+# The exact locally verified versions are recorded in docs/VALIDATION.md.
+numpy>=2.0,<3
+astropy>=7,<9
+scipy>=1.14,<2
+Pillow>=11,<13
+astropy-healpix>=1,<3
+requests>=2.32,<3

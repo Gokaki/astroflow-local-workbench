@@ -1,0 +1,7 @@
+# Local validation environment; Python 3.14.4. No environment is bundled.
+numpy==2.4.4
+astropy==8.0.2
+scipy==1.17.1
+Pillow==12.2.0
+astropy-healpix==2.0.1
+requests==2.33.1
