@@ -1,4 +1,4 @@
-"""Build the retained analytic kernel locally, without vendor software."""
+"""Build the project Lanczos4 sampling kernel with a local C compiler."""
 import os
 from pathlib import Path
 import shlex
