@@ -1,0 +1,6 @@
+[
+  {"name":"documented relative float", "header":{"BITPIX":-32,"BUNIT":"normalized"}, "expected":"documented_native_domain"},
+  {"name":"counts do not establish floating scale", "header":{"BITPIX":-32,"BUNIT":"ADU"}, "expected":"native_encoding_assumption"},
+  {"name":"physical units need an explicit conversion", "header":{"BITPIX":-32,"BUNIT":"electron/s"}, "expected":"ambiguous"},
+  {"name":"malformed scale is rejected", "header":{"BITPIX":-32,"BSCALE":true}, "expected":"ambiguous"}
+]

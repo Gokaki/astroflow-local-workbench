@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "recipe_id": "synthetic-hoo-contract",
+  "revision": 0,
+  "name": "Synthetic recipe structure",
+  "target": "Synthetic target",
+  "workflow": "linear",
+  "acquisition_mode": "supplied_channels",
+  "inputs": [
+    {
+      "id": "science-H",
+      "role": "science",
+      "channel": "H",
+      "frame_ids": [],
+      "declared_state": {
+        "processing_stage": "integrated",
+        "signal_linearity": "unknown",
+        "channel_layout": "mono"
+      },
+      "provenance": {}
+    },
+    {
+      "id": "science-O",
+      "role": "science",
+      "channel": "O",
+      "frame_ids": [],
+      "declared_state": {
+        "processing_stage": "integrated",
+        "signal_linearity": "unknown",
+        "channel_layout": "mono"
+      },
+      "provenance": {}
+    }
+  ],
+  "calibration": [],
+  "groups": [],
+  "selection_policy": {
+    "policy": "retain_usable",
+    "excluded": []
+  },
+  "registration": {
+    "reference": "H",
+    "backend": "siril",
+    "method": "stellar",
+    "sip_order": 3,
+    "solve_timeout_seconds": 900,
+    "transform": "homography",
+    "interpolation": "lanczos4",
+    "star_sigma": 1
+  },
+  "integration": {
+    "backend": "siril",
+    "strategy": "single",
+    "group_size": 10,
+    "normalization": "addscale",
+    "rejection": "w",
+    "sigma_low": 3,
+    "sigma_high": 3,
+    "weight": "none",
+    "keep_percent": 100
+  },
+  "crop_policy": {
+    "mode": "common_valid",
+    "margin_px": 0,
+    "minimum_retained_fraction": 0.5,
+    "target_roi": null
+  },
+  "background_passes": [
+    {
+      "id": "background-aligned",
+      "scope": "aligned_channels",
+      "selector": {
+        "channels": [
+          "H",
+          "O"
+        ]
+      },
+      "placement": "after_alignment",
+      "backend": "graxpert",
+      "model": "1.0.1",
+      "smoothing": 0.9,
+      "provider": "cpu"
+    }
+  ],
+  "composition": {
+    "mode": "HOO",
+    "matrix": null,
+    "oxygen_policy": "explicit_selection",
+    "hoo_green_ha": 0
+  },
+  "spcc": {
+    "enabled": false,
+    "response_basis": "unrecorded",
+    "response_evidence": "",
+    "backend": "siril",
+    "sensor": null,
+    "white_reference": "Average Spiral Galaxy",
+    "responses": {},
+    "coordinates": null,
+    "narrowband": {
+      "h_wavelength_nm": 656.28,
+      "o_wavelength_nm": 500.7,
+      "s_wavelength_nm": 672.4,
+      "h_bandwidth_nm": null,
+      "o_bandwidth_nm": null,
+      "s_bandwidth_nm": null,
+      "assumption": ""
+    },
+    "catalog_policy": "verified_local",
+    "limit_magnitude": null,
+    "timeout_seconds": 900
+  },
+  "finishing": [],
+  "resources": {
+    "heavy_concurrency": 1,
+    "threads": null,
+    "siril_memory_ratio": 0.5
+  },
+  "output_intent": {
+    "signal_linearity": "linear",
+    "separate_l_rgb": true
+  }
+}
