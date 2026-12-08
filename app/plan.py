@@ -1,4 +1,4 @@
-"""Deterministic, addressed view of the executable stage ordering.
+"""Planned processing stages, dependencies and parameters.
 
 This describes current executor semantics. Background nodes always depend on
 an immediate crop-guard node for their exact selected upstream artifact.

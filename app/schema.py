@@ -34,7 +34,7 @@ def descriptor(path, label, kind, default=None, **extra):
 FIELDS = [
     descriptor('registration.reference','Reference channel','string','H',help='All required channels use one verified sky grid.'),
     descriptor('registration.backend','Registration engine','select','siril',options=['siril','pixinsight']),
-    descriptor('registration.method','Channel registration method','select','stellar',options=[{'value':'stellar','label':'Stellar geometric transform'},{'value':'astrometric_sip','label':'Astrometric SIP distortion correction'}],help='SIP solves each derived mono master before one resampling onto the reference grid. Current source headers must supply sky position and optical scale.'),
+    descriptor('registration.method','Channel registration method','select','stellar',options=[{'value':'stellar','label':'Stellar geometric transform'},{'value':'astrometric_sip','label':'Astrometric SIP distortion correction'}],help='For SIP, supply calibrated monochrome images with complete SIP WCS and a matching local registration sequence. Remapping uses the reference grid.'),
     descriptor('registration.sip_order','SIP polynomial order','number',3,min=2,max=5,step=1,applies_when={'registration.method':'astrometric_sip'}),
     descriptor('registration.local_registration_sequence','Local calibrated registration sequence','text','',applies_when={'registration.method':'astrometric_sip'}),
     descriptor('registration.solve_timeout_seconds','Local remap timeout (seconds)','number',900,min=60,max=7200,step=30,applies_when={'registration.method':'astrometric_sip'}),
@@ -54,7 +54,7 @@ FIELDS = [
     descriptor('crop_policy.minimum_retained_fraction','Minimum retained field','number',.5,min=.05,max=1,step=.05),
     descriptor('spcc.enabled','Spectrophotometric color calibration','boolean',False),
     descriptor('spcc.response_basis','Response model evidence','select','unrecorded',options=[{'value':'unrecorded','label':'Evidence not recorded'},{'value':'documented','label':'Documented acquisition response'},{'value':'assumed','label':'Assumed model — diagnostic only'}],help='Covers the sensor and all filters. A known camera with unknown filters is an assumed model.'),
-    descriptor('spcc.response_evidence','Response identity source or assumption','text','',help='Record evidence tied to these exposures, or explain the approximation and what remains unknown. A successful fit does not prove hardware identity.'),
+    descriptor('spcc.response_evidence','Response identity source or assumption','text','',help='Identify the camera and filters used for these exposures, or describe the response approximation and any unknown components.'),
     descriptor('spcc.backend','SPCC engine','select','siril',options=['siril','pixinsight']),
     descriptor('spcc.sensor','Exact sensor response','response',None,category='monosensor'),
     descriptor('spcc.white_reference','White reference','response','Average Spiral Galaxy',category='whiteref'),
@@ -77,8 +77,8 @@ FIELDS = [
     descriptor('spcc.catalog_policy','Spectral catalog policy','select','verified_local',options=['verified_local']),
     descriptor('spcc.limit_magnitude','Catalog magnitude limit','number',None,min=3,max=20,step=.1),
     descriptor('spcc.timeout_seconds','SPCC time limit (s)','number',900,min=30,max=7200,step=30),
-    descriptor('resources.threads','CPU thread ceiling','number',None,min=1,max=64,step=1,help='Automatic when empty. Effective stage configuration is recorded.'),
-    descriptor('resources.siril_memory_ratio','Siril memory ratio ceiling','number',.5,min=.05,max=.9,step=.05),
+    descriptor('resources.threads','CPU thread ceiling','number',None,min=1,max=64,step=1,help='Use null for automatic selection, or choose a ceiling. The effective stage configuration is recorded.'),
+    descriptor('resources.siril_memory_ratio','Siril memory ratio ceiling','number',.5,min=.05,max=.9,step=.05,help='Fraction of free memory available to Siril. Leave room for other applications and image buffers.'),
     descriptor('composition.hoo_green_ha','Hα in HOO green channel','number',0,min=0,max=1,step=.05,help='Pure H/O/O is required for its matching narrowband SPCC model.'),
 ]
 
