@@ -89,7 +89,7 @@ Native workflows require compatible Siril, PixInsight or GraXpert installations,
 
 ## Project work and files
 
-The owner defined image-processing requirements, chose workflow priorities and reviewed image comparisons. AI tools assisted with implementation, debugging, tests and documentation. Image examples and processing decisions are in the separate `astrophotography-processing-study` collection.
+I defined the image-processing requirements, designed the workflow and its user interactions, chose priorities and reviewed image comparisons. I used AI to help write and check code, investigate errors, run tests and prepare documentation so I could iterate on those decisions more efficiently. Image examples and processing decisions are in the separate `astrophotography-processing-study` collection.
 
 - `app/`: processing implementation, historical service code and path configuration.
 - `app/native/lanczos4.c`: analytic sampling kernel.
