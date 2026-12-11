@@ -1,6 +1,12 @@
 # AstroFlow Local Workbench
 
+[English](#english) · [日本語](#japanese) · [中文](#chinese)
+
+<a id="english"></a>
+
 Review an astrophotography workflow before running it: inspect a recipe, change processing settings and see the planned stages. AstroFlow also contains the Python implementation for image discovery, calibration review, integration, registration, mosaics and result inspection.
+
+Ongoing since September 2026, this project develops the workflow software. The related [astrophotography processing study](https://github.com/Gokaki/astrophotography-processing-study) presents saved images and the processing choices reviewed with those tools.
 
 The recipe tools and synthetic checks run locally. The [historical interface](historical_ui/index.html) shows the Process and Results layouts with processing controls disabled. Native processing needs the local applications and setup described in [configuration](docs/CONFIGURATION.md).
 
@@ -89,7 +95,7 @@ Native workflows require compatible Siril, PixInsight or GraXpert installations,
 
 ## Project work and files
 
-I defined the image-processing requirements, designed the workflow and its user interactions, chose priorities and reviewed image comparisons. I used AI to help write and check code, investigate errors, run tests and prepare documentation so I could iterate on those decisions more efficiently. Image examples and processing decisions are in the separate `astrophotography-processing-study` collection.
+I defined the image-processing requirements, designed the workflow and its user interactions, chose priorities and reviewed image comparisons. I used AI to help write and check code, investigate errors, run tests and prepare documentation so I could iterate on those decisions more efficiently. Image examples and processing decisions are in the separate [astrophotography processing study](https://github.com/Gokaki/astrophotography-processing-study).
 
 - `app/`: processing implementation, historical service code and path configuration.
 - `app/native/lanczos4.c`: analytic sampling kernel.
@@ -99,3 +105,219 @@ I defined the image-processing requirements, designed the workflow and its user 
 - `docs/`: configuration, module guide and validation records.
 
 Original source hashes and preparation records are kept separately. The project license remains to be selected. [Third-party notices](THIRD_PARTY.md) identify external software and its requirements.
+
+<a id="japanese"></a>
+
+## 日本語
+
+### AstroFlow Local Workbench
+
+天体写真の処理を実行する前に、レシピを読み、設定を変更し、予定される処理段階を確認できます。AstroFlowには画像の探索、較正の確認、スタッキング、位置合わせ、モザイク、結果確認のPython実装も含まれます。
+
+2026年9月から継続して処理ワークフローのソフトウェアを整えています。関連する[天体写真の処理例](https://github.com/Gokaki/astrophotography-processing-study)には、保存画像と、その道具を使って検討した処理上の選択を収録しています。
+
+レシピ用ツールと人工入力の検査はローカルで実行できます。[過去のインターフェース](historical_ui/index.html)ではProcessとResultsの画面構成を見られますが、処理操作は無効です。実際の天文アプリケーションを使う処理には、[設定](docs/CONFIGURATION.md)に示すローカルアプリケーションと準備が必要です。
+
+### レシピから始める
+
+リポジトリのルートからPython 3で実行します。
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json --summary
+```
+
+概要にはH/Oチャンネル、選択画像数、CPU・メモリー設定、入力の警告を表示します。付属レシピの画像選択は空で、信号の線形性も不明です。設定を調べる例として使い、ジョブの準備前に実画像を選び、処理履歴を確認してください。
+
+リソース設定と許可される値を表示します。
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json --summary --fields resources
+```
+
+スレッド上限と補間を変更し、変更内容と計画を確認して、新しいレシピに保存します。
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json \
+  --set resources.threads=2 --set 'registration.interpolation="linear"' \
+  --summary --plan --output .local/recipes/linear-two-threads.json
+```
+
+`--set`には`--fields`に表示されるパスとJSON値を指定します。値は数値、`true`、`false`、`null`、または引用符付き文字列です。変更後も既存のレシピ検証を通ります。設定が変わったレシピは同じIDを保持し、revisionを一度だけ増やします。出力先は新しいパスが必要で、元入力は変更しません。保存前に確認する場合は`--output`を省きます。
+
+`resources.threads`はネイティブアプリケーションのCPUスレッド上限で、`null`なら自動です。`resources.siril_memory_ratio`は空きメモリーに対するSirilの上限比率です。概要は論理CPU数を表示し、それより多いスレッド設定に警告します。実使用メモリーは画像サイズ、処理段階、ネイティブツールによります。実行前に[設定](docs/CONFIGURATION.md)を確認してください。
+
+### 処理コードを読む
+
+レシピは設定を実行と分けて保存します。画像ヘッダーから得た役割はファイル名の推測より優先され、設定可能な別名で既存アーカイブの名前をそのまま使えます。新しい出力先、ファイルハッシュ、実行記録で結果と入力を対応付けます。
+
+```mermaid
+flowchart LR
+  I[ローカル画像のパス] --> H[ヘッダーと素材の役割]
+  R[レシピ設定] --> V[検証と計画]
+  H --> V
+  V --> N[設定済みのネイティブツール]
+  N --> O[新しい出力と実行記録]
+  O --> C[結果を比較して確認]
+  T[人工入力] --> Q[レシピと数値の検査]
+```
+
+入口関数と中間出力は[モジュール案内](docs/architecture.md)に示しています。
+
+| 作業 | 実装 | 収録する検査 |
+| --- | --- | --- |
+| 素材の識別と較正単位の解釈 | [catalog.py](app/catalog.py)、[calibration_units.py](app/calibration_units.py) | ヘッダーの役割、曖昧な単位、不正なスケール宣言 |
+| 処理設定の編集と検証 | [schema.py](app/schema.py)、[レシピCLI](scripts/inspect_recipe.py) | ID、revision、パラメーター範囲、保存コピー |
+| 入力と結果の対応の記録 | [engine.py](app/engine.py)、[provenance.py](app/provenance.py)、[native_ownership.py](app/native_ownership.py) | 人工FITSのハッシュ保持、統計、プロセスの管理規則 |
+| 有効範囲を保つ位置合わせと合成 | 幾何・モザイク・放射測定モジュール。[analytic_sampler.py](app/analytic_sampler.py)はプロジェクトのC製Lanczos4カーネルを呼ぶ | 向き、射影の特異点、バイト順、符号付きサンプル、不正マスク |
+| 天文アプリケーションの調整 | Siril、PixInsight、GraXpertアダプター。[resources.py](app/resources.py)は重い処理を順次実行させる | subprocessとsocketを禁止したモジュール読込み |
+
+### 検査を実行する
+
+コアとレシピCLIのテストはPython標準ライブラリーを使います。
+
+```sh
+python3 -B -m unittest discover -s tests -p test_core.py -v
+python3 -B -m unittest discover -s tests -p test_recipe_cli.py -v
+```
+
+数値検査には[requirements-numerics.txt](requirements-numerics.txt)を備えた環境を使います。確認済み依存版と実行結果は[検証記録](docs/VALIDATION.md)にあります。
+
+```sh
+# Optional C sampler build with your local compiler.
+python3 -B scripts/build_sampler.py
+
+# Synthetic numerical, FITS and sampler checks.
+python3 -B -m unittest discover -s tests -v
+
+# Check imports while blocking subprocesses and sockets.
+python3 -B scripts/audit_imports.py
+```
+
+生成したテストファイルとコンパイル出力は無視対象の`.local/`に置きます。初回検査では14テストを通過し、110モジュールを読み込みました。その後のローカルカタログ、WCS、レシピの検査は[検証記録](docs/VALIDATION.md)と[ソース確認](docs/SOURCE_REVIEW.md)に分けて記録しています。
+
+### ローカル入力とネイティブ処理
+
+SPCCには、有効な天球WCSがあり、天球座標の解が得られたローカルFITS画像と、検証済みローカルXPカタログ断片が必要です。共有パネルの位置解析には明示的なローカル参照カタログ、シーケンスの再マッピングには較正済みSIP WCS画像と対応するローカル登録記録が必要です。[ローカル入力の仕様](docs/CONFIGURATION.md#already-local-catalog-inputs)に形式と不足時のエラーを示しています。
+
+ネイティブ処理には互換性のあるSiril、PixInsightまたはGraXpert、使用する拡張のライセンス、ローカルモデル・カタログ、記録された依存ファイルの識別情報が必要です。この版の全ネイティブ処理と動的な画面・バックエンド連携は、今後の実行検査が必要です。過去のサーバーとランチャーの入口は無効です。[画面の説明](docs/HISTORICAL_UI.md)にオフライン表示を説明しています。XISF読取りには版を固定した外部バックエンドが必要です。
+
+### 本人の作業とファイル
+
+画像処理の要求を定め、手順と画面操作を設計し、優先順位を選び、比較画像を確認しました。AIはコードの作成・確認、エラー調査、テスト実行、文書の準備に使い、これらの判断を繰り返し改善しました。画像例と処理上の選択は別の[天体写真処理例](https://github.com/Gokaki/astrophotography-processing-study)にあります。
+
+- `app/`：処理実装、過去のサービスコード、パス設定。
+- `app/native/lanczos4.c`：解析的サンプリングカーネル。
+- `historical_ui/`：過去のHTML/CSS/JavaScriptとオフライン画面移動。
+- `tests/`：人工入力と動作検査。
+- `scripts/`：レシピ編集、読込み検査、任意のカーネルビルド。
+- `docs/`：設定、モジュール案内、検証記録。
+
+元ソースのハッシュと整理時の記録は別に保管しています。プロジェクト自身のライセンスは未選定です。[第三者ソフトウェアの表記](THIRD_PARTY.md)に外部ソフトウェアと必要条件を示しています。
+
+<a id="chinese"></a>
+
+## 中文
+
+### AstroFlow本地工作台
+
+运行天体照片处理前，可查看处理配置、修改设置并阅读计划步骤。AstroFlow还包含图像发现、校准检查、叠加、配准、拼接和结果检查的Python实现。
+
+本项目自2026年9月持续整理处理流程软件。相关[天体摄影处理研究](https://github.com/Gokaki/astrophotography-processing-study)展示保存的图片，以及使用这些工具审看后作出的处理选择。
+
+配置工具和构造输入检查可在本地运行。[历史界面](historical_ui/index.html)展示Process与Results布局，处理控件已禁用。原生处理需要[配置说明](docs/CONFIGURATION.md)中的本地应用及环境。
+
+### 从处理配置开始
+
+在仓库根目录使用Python 3运行：
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json --summary
+```
+
+摘要显示H/O通道、所选图像数量、CPU与内存设置、输入警告。示例配置未选择图像，信号线性状态未知。可用来探索设置；准备实际任务前，应选择真实图像并检查其处理历史。
+
+列出资源控制字段及允许值：
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json --summary --fields resources
+```
+
+修改线程上限和插值方式，查看变化与计划，再保存新配置：
+
+```sh
+python3 -B scripts/inspect_recipe.py tests/fixtures/synthetic_hoo_recipe.json \
+  --set resources.threads=2 --set 'registration.interpolation="linear"' \
+  --summary --plan --output .local/recipes/linear-two-threads.json
+```
+
+`--set`接收`--fields`列出的路径和JSON值，包括数字、`true`、`false`、`null`或带引号的字符串。修改通过现有配置验证器检查。发生变化的配置保持原ID，修订号只增加一次。输出必须用新路径，输入保持不变；省略`--output`即可在保存前查看修改。
+
+`resources.threads`限制原生程序的CPU线程，`null`表示自动选择。`resources.siril_memory_ratio`以空闲内存的比例设置Siril内存上限。摘要报告逻辑CPU数量，并标出高于此数的线程设置。实际内存用量取决于图像尺寸、处理阶段和原生工具。运行原生流程前先看[配置说明](docs/CONFIGURATION.md)。
+
+### 阅读处理代码
+
+配置把设置与执行分开保存。文件头确定的图像角色优先于文件名提示，可配置别名让已有档案保留原名称。新输出目录、文件哈希和执行记录将结果与输入联系起来。
+
+```mermaid
+flowchart LR
+  I[本地图像路径] --> H[文件头和素材角色]
+  R[处理配置] --> V[验证与计划]
+  H --> V
+  V --> N[已配置的原生工具]
+  N --> O[新输出和执行记录]
+  O --> C[比较和检查结果]
+  T[构造输入] --> Q[配置与数值检查]
+```
+
+入口函数和中间输出见[模块说明](docs/architecture.md)。
+
+| 工作 | 实现 | 收录的检查 |
+| --- | --- | --- |
+| 识别素材、解释校准单位 | [catalog.py](app/catalog.py)、[calibration_units.py](app/calibration_units.py) | 文件头角色、歧义单位和错误缩放声明 |
+| 编辑和验证处理设置 | [schema.py](app/schema.py)、[配置命令行](scripts/inspect_recipe.py) | 配置ID、修订号、参数边界和保存副本 |
+| 追踪输入及处理结果 | [engine.py](app/engine.py)、[provenance.py](app/provenance.py)、[native_ownership.py](app/native_ownership.py) | 构造FITS哈希保持、统计和进程归属规则 |
+| 在有效区域中配准和合成图像 | 几何、拼接、辐射测量模块；[analytic_sampler.py](app/analytic_sampler.py)调用项目C语言Lanczos4核 | 方向、投影极点、字节序、有符号采样和无效掩码 |
+| 协调天文软件 | Siril、PixInsight、GraXpert适配器；[resources.py](app/resources.py)使重计算阶段串行执行 | 阻止子进程和套接字操作后的模块导入 |
+
+### 运行检查
+
+核心与配置命令行测试使用Python标准库：
+
+```sh
+python3 -B -m unittest discover -s tests -p test_core.py -v
+python3 -B -m unittest discover -s tests -p test_recipe_cli.py -v
+```
+
+数值检查使用具备[requirements-numerics.txt](requirements-numerics.txt)依赖的环境。测试过的版本和实际结果见[验证说明](docs/VALIDATION.md)。
+
+```sh
+# Optional C sampler build with your local compiler.
+python3 -B scripts/build_sampler.py
+
+# Synthetic numerical, FITS and sampler checks.
+python3 -B -m unittest discover -s tests -v
+
+# Check imports while blocking subprocesses and sockets.
+python3 -B scripts/audit_imports.py
+```
+
+生成的测试文件与编译结果位于被Git忽略的`.local/`。初次检查通过14项测试并导入110个模块。后续本地星表、WCS和配置检查另记于[验证说明](docs/VALIDATION.md)和[源码审查](docs/SOURCE_REVIEW.md)。
+
+### 本地输入与原生处理
+
+SPCC要求已经解算、带有效天球WCS的本地FITS图像，以及经过验证的本地XP星表分块。共享面板天体测量要求明确的本地参考星表；序列重映射要求已校准的SIP WCS图像和匹配的本地配准记录。[本地输入要求](docs/CONFIGURATION.md#already-local-catalog-inputs)说明各格式与缺输入报错。
+
+原生流程要求兼容的Siril、PixInsight或GraXpert，以及所用扩展的许可、本地模型和星表、记录的依赖身份信息。本版完整原生处理与实际界面/后端联动仍待测试。历史服务器和启动器入口已禁用；[界面说明](docs/HISTORICAL_UI.md)介绍离线视图。XISF读取器需要固定版本的外部后端。
+
+### 项目工作与文件
+
+我确定图像处理要求、设计流程和交互、选择优先级并审看对照图。我用AI协助写查代码、调查错误、运行测试和准备说明，更有效地围绕这些判断反复改进。图片示例和处理选择位于独立的[天体摄影处理研究](https://github.com/Gokaki/astrophotography-processing-study)。
+
+- `app/`：处理实现、历史服务代码与路径配置。
+- `app/native/lanczos4.c`：解析采样核。
+- `historical_ui/`：历史HTML/CSS/JavaScript及离线导航。
+- `tests/`：构造输入和行为检查。
+- `scripts/`：配置编辑、导入检查和可选采样核编译。
+- `docs/`：配置、模块说明和验证记录。
+
+原始源码哈希与整理记录单独保留。项目自身的许可证尚未选定。[第三方说明](THIRD_PARTY.md)列出外部软件和必要条件。
