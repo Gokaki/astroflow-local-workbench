@@ -4,11 +4,13 @@
 
 <a id="english"></a>
 
-Review an astrophotography workflow before running it: inspect a recipe, change processing settings and see the planned stages. AstroFlow also contains the Python implementation for image discovery, calibration review, integration, registration, mosaics and result inspection.
+I wanted a repeatable way to turn telescope images into pictures with the structure and colour I had in mind. AstroFlow connects calibration, frame selection, alignment and grouped stacking with multi-band composition, colour calibration, stretching and image review in a local automated workflow.
 
-Ongoing since September 2026, this project develops the workflow software. The related [astrophotography processing study](https://github.com/Gokaki/astrophotography-processing-study) presents saved images and the processing choices reviewed with those tools.
+I set the processing goals and image treatment, and design the sequence of steps and the controls for choosing inputs and settings. I compare pictures and relevant measurements before accepting a result or directing revisions. AI helps me research methods, write and check code, and carry out repeated steps using Siril, PixInsight and GraXpert. Work starts from each data set's available materials and processing history, including raw exposures and existing integrated images. I have been developing this workflow software since September 2026.
 
-The recipe tools and synthetic checks run locally. The [historical interface](historical_ui/index.html) shows the Process and Results layouts with processing controls disabled. Native processing needs the local applications and setup described in [configuration](docs/CONFIGURATION.md).
+The earlier local HTML workbench let me select inputs and parameters, launch supported native workflows, review results and continue processing. Development now aims to make this workflow easier to control through the interface.
+
+This repository shares the processing implementation, recipe tools and a [historical interface](historical_ui/index.html) with execution controls disabled. Follow the [configuration guide](docs/CONFIGURATION.md) for native-tool requirements. Saved images and processing choices from the same photographic project are in the related [astrophotography processing study](https://github.com/Gokaki/astrophotography-processing-study).
 
 ## Start with a recipe
 
@@ -95,8 +97,6 @@ Native workflows require compatible Siril, PixInsight or GraXpert installations,
 
 ## Project work and files
 
-I defined the image-processing requirements, designed the workflow and its user interactions, chose priorities and reviewed image comparisons. I used AI to help write and check code, investigate errors, run tests and prepare documentation so I could iterate on those decisions more efficiently. Image examples and processing decisions are in the separate [astrophotography processing study](https://github.com/Gokaki/astrophotography-processing-study).
-
 - `app/`: processing implementation, historical service code and path configuration.
 - `app/native/lanczos4.c`: analytic sampling kernel.
 - `historical_ui/`: historical HTML/CSS/JavaScript and offline navigation.
@@ -112,11 +112,13 @@ Original source hashes and preparation records are kept separately. The project 
 
 ### AstroFlow Local Workbench
 
-天体写真の処理を実行する前に、レシピを読み、設定を変更し、予定される処理段階を確認できます。AstroFlowには画像の探索、較正の確認、スタッキング、位置合わせ、モザイク、結果確認のPython実装も含まれます。
+望遠鏡で撮影した画像から、思い描いた構造や色を表現する天体写真を繰り返し仕上げたいと考えました。AstroFlowは、キャリブレーション、選別、位置合わせ、グループごとのスタッキングから、複数の波長帯の画像の合成、色較正、ストレッチ、画像の確認までをつなぐ、ローカルの自動処理ワークフローです。
 
-2026年9月から継続して処理ワークフローのソフトウェアを整えています。関連する[天体写真の処理例](https://github.com/Gokaki/astrophotography-processing-study)には、保存画像と、その道具を使って検討した処理上の選択を収録しています。
+私は処理の目標と画像の見せ方を考え、処理の手順や、素材・設定を選ぶ操作を設計します。画像と必要な測定結果を比較して、結果の採用や修正を判断します。AIは、手法の調査、コードの作成・確認、Siril・PixInsight・GraXpertを使う反復作業に活用しています。各データの素材と処理履歴に応じて、未処理の露光画像や既存のスタッキング画像から作業を始めます。この処理ソフトウェアを2026年9月から開発しています。
 
-レシピ用ツールと人工入力の検査はローカルで実行できます。[過去のインターフェース](historical_ui/index.html)ではProcessとResultsの画面構成を見られますが、処理操作は無効です。実際の天文アプリケーションを使う処理には、[設定](docs/CONFIGURATION.md)に示すローカルアプリケーションと準備が必要です。
+以前のローカルHTMLワークベンチでは、素材とパラメーターの選択、対応するネイティブ処理の実行、結果の確認、続きの処理を行えました。現在は、このワークフローを画面からさらに操作しやすくすることを目指しています。
+
+このリポジトリには処理の実装、レシピ用ツール、実行操作を無効にした[過去の画面](historical_ui/index.html)を収録しています。ネイティブツールの必要条件は[設定ガイド](docs/CONFIGURATION.md#japanese)を参照してください。同じ天体写真プロジェクトの保存画像と処理上の選択は、関連する[天体写真処理例](https://github.com/Gokaki/astrophotography-processing-study#japanese)で紹介しています。
 
 ### レシピから始める
 
@@ -203,8 +205,6 @@ SPCCには、有効な天球WCSがあり、天球座標の解が得られたロ�
 
 ### 本人の作業とファイル
 
-画像処理の要求を定め、手順と画面操作を設計し、優先順位を選び、比較画像を確認しました。AIはコードの作成・確認、エラー調査、テスト実行、文書の準備に使い、これらの判断を繰り返し改善しました。画像例と処理上の選択は別の[天体写真処理例](https://github.com/Gokaki/astrophotography-processing-study)にあります。
-
 - `app/`：処理実装、過去のサービスコード、パス設定。
 - `app/native/lanczos4.c`：解析的サンプリングカーネル。
 - `historical_ui/`：過去のHTML/CSS/JavaScriptとオフライン画面移動。
@@ -220,11 +220,13 @@ SPCCには、有効な天球WCSがあり、天球座標の解が得られたロ�
 
 ### AstroFlow本地工作台
 
-运行天体照片处理前，可查看处理配置、修改设置并阅读计划步骤。AstroFlow还包含图像发现、校准检查、叠加、配准、拼接和结果检查的Python实现。
+我希望能反复把望远镜拍摄的图像处理成符合自己结构与色彩设想的天体照片。AstroFlow把校准、选片、配准和分组叠加，与多波段合成、颜色校准、拉伸及图像检查接成一套本地自动化处理流程。
 
-本项目自2026年9月持续整理处理流程软件。相关[天体摄影处理研究](https://github.com/Gokaki/astrophotography-processing-study)展示保存的图片，以及使用这些工具审看后作出的处理选择。
+我确定处理目标和图像的呈现方式，设计处理步骤，以及选择素材和设置的操作。我比较照片及相关测量，再决定采用还是要求修改。AI帮助我调查方法、编写和检查代码，并使用Siril、PixInsight和GraXpert执行重复步骤。每批数据按实际素材和已有处理历史，从原始曝光或已有积分图开始接续。我自2026年9月起开发这套处理软件。
 
-配置工具和构造输入检查可在本地运行。[历史界面](historical_ui/index.html)展示Process与Results布局，处理控件已禁用。原生处理需要[配置说明](docs/CONFIGURATION.md)中的本地应用及环境。
+此前的本地HTML工作台已经可以选择素材和参数、启动支持的原生处理、查看结果并继续处理。目前的方向是让这套流程更容易通过界面操作。
+
+本仓库收录处理实现、配置工具及已禁用执行操作的[历史界面](historical_ui/index.html)。原生工具所需环境见[配置说明](docs/CONFIGURATION.md#chinese)。同一天体摄影项目保存的图片与处理选择见相关[天体摄影处理研究](https://github.com/Gokaki/astrophotography-processing-study#chinese)。
 
 ### 从处理配置开始
 
@@ -310,8 +312,6 @@ SPCC要求已经解算、带有效天球WCS的本地FITS图像，以及经过验
 原生流程要求兼容的Siril、PixInsight或GraXpert，以及所用扩展的许可、本地模型和星表、记录的依赖身份信息。本版完整原生处理与实际界面/后端联动仍待测试。历史服务器和启动器入口已禁用；[界面说明](docs/HISTORICAL_UI.md)介绍离线视图。XISF读取器需要固定版本的外部后端。
 
 ### 项目工作与文件
-
-我确定图像处理要求、设计流程和交互、选择优先级并审看对照图。我用AI协助写查代码、调查错误、运行测试和准备说明，更有效地围绕这些判断反复改进。图片示例和处理选择位于独立的[天体摄影处理研究](https://github.com/Gokaki/astrophotography-processing-study)。
 
 - `app/`：处理实现、历史服务代码与路径配置。
 - `app/native/lanczos4.c`：解析采样核。
