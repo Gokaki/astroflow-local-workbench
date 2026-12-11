@@ -4,7 +4,7 @@
 
 <a id="english"></a>
 
-Open `historical_ui/index.html` to inspect the Process and Results layouts. The offline adapter supports navigation between those views and disables processing and data-entry controls. Edit recipes with [the command-line tool](../scripts/inspect_recipe.py).
+The original local HTML workbench connected material and parameter selection, plan review, native execution and result inspection. Supported workflows were run on real telescope images with the installed astronomy applications. This public edition preserves the Process and Results layouts for offline exploration; processing and data-entry controls are disabled. Open `historical_ui/index.html` to explore the layouts, or edit saved recipes with [the command-line tool](../scripts/inspect_recipe.py).
 
 The original JavaScript modules remain alongside the page as readable source. Their script tags use `type="text/plain"` and `data-historical-src`; the page loads `offline.js` for navigation. Its content policy blocks connections, remote resources and form submission. Library lists and processing panels are empty because this view has no connected catalog or service.
 
@@ -47,7 +47,7 @@ To inspect a saved recipe, run `python3 -B scripts/inspect_recipe.py tests/fixtu
 
 ### 過去のインターフェース
 
-`historical_ui/index.html`を開くとProcessとResultsの画面構成を確認できます。オフライン用アダプターは画面間の移動に対応し、処理ボタンや入力欄は無効です。レシピの編集は[コマンドラインツール](../scripts/inspect_recipe.py)を使います。
+以前のローカルHTMLワークベンチは、素材とパラメーターの選択、計画の確認、ネイティブ処理の実行、結果の確認をつないでいました。対応する処理では、実際の望遠鏡画像とインストール済みの天文アプリケーションを使った実行記録があります。この公開版はProcessとResultsの画面構成をオフラインで確認するためのもので、処理操作と入力は無効です。`historical_ui/index.html`で画面を確認し、保存済みレシピの編集には[コマンドラインツール](../scripts/inspect_recipe.py)を使ってください。
 
 元のJavaScriptモジュールは読めるソースとしてページと同じ場所に残しています。対応するscriptタグは`type="text/plain"`と`data-historical-src`を使い、画面移動は`offline.js`を読み込みます。コンテンツポリシーは通信、外部リソース、フォーム送信を遮断します。接続されたカタログやサービスがないため、ライブラリー一覧と処理パネルは空です。
 
@@ -90,7 +90,7 @@ Process、Results、New workflowだけが画面を切り替えます。節への
 
 ### 历史界面
 
-打开`historical_ui/index.html`可查看Process和Results布局。离线适配器支持在两种视图之间导航，禁用处理和数据输入控件。使用[命令行工具](../scripts/inspect_recipe.py)编辑处理配置。
+原来的本地HTML工作台连接了素材和参数选择、计划检查、原生执行及结果查看。支持的流程已用真实望远镜图像和本机安装的天文软件运行。本公开版保留Process和Results布局供离线查看，处理和数据输入控件已禁用。打开`historical_ui/index.html`可查看布局，使用[命令行工具](../scripts/inspect_recipe.py)编辑已保存的处理配置。
 
 原JavaScript模块保留在页面旁供阅读，其script标签使用`type="text/plain"`与`data-historical-src`；页面加载`offline.js`实现导航。内容策略阻止网络连接、外部资源和表单提交。由于没有接入素材目录或服务，素材列表和处理面板为空。
 
