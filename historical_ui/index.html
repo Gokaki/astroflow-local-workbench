@@ -22,6 +22,8 @@
 </aside>
 <main id="main" tabindex="-1">
  <header class="topbar"><span>Astrophotography workbench</span><div><button id="analysis-button" class="button accent-soft">Analyze library</button><button id="import-folder" class="button secondary">Add folder</button><button id="rescan" class="button secondary">Refresh library</button></div></header>
+
+ <nav aria-label="Offline guide languages" class="notice neutral"><a href="#offline-ui-english">English</a> · <a href="#offline-ui-japanese">日本語</a> · <a href="#offline-ui-chinese">中文</a></nav>
  <div id="service-notice" class="notice warning" hidden></div>
  <section id="pc-pending-banner" class="notice warning" aria-label="Submitted finishing copy" hidden><p>A finishing-copy submission needs recovery.</p><p id="pc-pending-error" role="alert" hidden></p><button id="pc-open-recovery" class="button secondary">Recover submitted copy</button></section>
  <div id="global-error" class="notice error" role="alert" hidden></div>
@@ -59,6 +61,27 @@
   </div><aside class="summary-aside"><section class="panel summary"><h2 id="summary-title">Current plan</h2><div id="palette-strip" class="palette-strip" aria-hidden="true"></div><div id="summary-details"></div><hr><h3>Planned path</h3><ol id="summary-path"></ol><p class="preservation">Originals stay in place.<br>Every result gets a fresh run folder.</p></section></aside></div>
  </section>
  <section id="runs-view" hidden><div class="page-heading"><div><h1>Results</h1></div><div class="action-row"><button id="new-mosaic" class="button secondary" hidden>New mosaic</button><button data-view="workspace" class="button primary">New workflow</button></div></div><div id="jobs-status" role="status" class="subtle"></div><div id="runs-list"></div></section>
+
+ <section class="panel" aria-label="Offline interface guide">
+  <section id="offline-ui-english" lang="en">
+   <h2>Using this historical view</h2>
+   <p>This page shows the earlier interface layout. Process opens the processing layout; Results opens the empty results list; New workflow returns to Process. The Material, Processing and Run links jump between sections. Expand Help &amp; reference for the guide, or expand the recipe and advanced notes to read them.</p>
+   <p>All other buttons and inputs are disabled. “Offline source review”, “Historical layout · no draft loaded” and “Library not connected” describe this offline view. “Needs validation” is a retained label; this page performs no validation or image processing. Hidden historical dialogs cannot be opened here.</p>
+   <p>Edit saved JSON recipes with <code>scripts/inspect_recipe.py</code>. The <a href="../docs/HISTORICAL_UI.md#english">control and status guide</a> explains the visible labels. See <a href="../docs/CONFIGURATION.md#english">configuration</a> for local inputs and native-tool requirements.</p>
+  </section>
+  <section id="offline-ui-japanese" lang="ja">
+   <h2>過去の画面の見方</h2>
+   <p>このページは以前の画面構成を示します。Processは処理画面、Resultsは空の結果一覧を開き、New workflowは処理画面へ戻ります。Material（素材）、Processing（処理）、Run（実行）のリンクは各節へ移動します。Help &amp; referenceで案内を開けます。Recipeと詳細説明も展開して読めます。</p>
+   <p>それ以外のボタンと入力欄は無効です。Offline source reviewはオフラインでのソース確認、Historical layout · no draft loadedは草稿未読込み、Library not connectedは素材一覧未接続を示します。Needs validation（要検証）は旧画面の表示で、このページは検証や画像処理を実行しません。非表示の旧ダイアログも開きません。</p>
+   <p>保存済みJSONレシピは<code>scripts/inspect_recipe.py</code>で編集します。画面の英語は<a href="../docs/HISTORICAL_UI.md#japanese">操作と状態の対照表</a>を参照してください。ローカル入力とネイティブツールの要件は<a href="../docs/CONFIGURATION.md#japanese">設定案内</a>にあります。</p>
+  </section>
+  <section id="offline-ui-chinese" lang="zh-CN">
+   <h2>怎样查看历史界面</h2>
+   <p>本页展示早期界面布局。Process打开处理页，Results打开空的结果列表，New workflow返回处理页。Material（素材）、Processing（处理）、Run（运行）链接跳转至对应部分。展开Help &amp; reference可打开指南，也可展开Recipe及高级说明阅读文字。</p>
+   <p>其余按钮和输入均禁用。Offline source review表示离线查看源码；Historical layout · no draft loaded表示未加载草稿；Library not connected表示素材库未连接。Needs validation（需要验证）只是保留的界面标签，本页不执行验证或图像处理。隐藏的旧对话框也无法打开。</p>
+   <p>使用<code>scripts/inspect_recipe.py</code>编辑已保存的JSON配置。画面英文见<a href="../docs/HISTORICAL_UI.md#chinese">操作与状态对照表</a>；本地输入和原生工具要求见<a href="../docs/CONFIGURATION.md#chinese">配置说明</a>。</p>
+  </section>
+ </section>
  <footer><span>Siril · PixInsight · GraXpert</span></footer>
 </main>
 <dialog id="palette-change-dialog" aria-labelledby="palette-change-title"><header class="dialog-heading"><div><p class="eyebrow">CHANNEL MAPPING</p><h2 id="palette-change-title">Choose the new mapping</h2></div><button class="icon-button" data-close="palette-change-dialog" aria-label="Keep current palette">×</button></header><div class="dialog-body"><p id="palette-change-copy"></p><div class="action-row"><button id="palette-standard" class="button primary">Use standard mapping</button><button id="palette-keep-matrix" class="button secondary">Keep coefficients with new channel order</button><button id="palette-cancel" class="button secondary">Keep current palette</button></div></div></dialog>
